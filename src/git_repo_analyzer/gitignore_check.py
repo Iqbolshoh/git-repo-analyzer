@@ -278,7 +278,7 @@ def findings(data: GitignoreReport, has_files: bool = True) -> list[Finding]:
                 SECTION,
                 f"{check.pattern} is "
                 + ("ignored only in .git/info/exclude" if local else "not ignored")
-                + f" ({check.ecosystem} project detected from {check.manifest}).",
+                + f" ({check.ecosystem} detected from {check.manifest}).",
                 check.reason
                 + (
                     " Rules in .git/info/exclude are not shared with collaborators."
