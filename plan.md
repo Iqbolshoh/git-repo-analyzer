@@ -50,57 +50,57 @@ Build a lightweight, safe, cross-platform CLI that analyzes a Git repository and
 
 ## Phase 3 — Commit History Analysis
 
-- [ ] Show recent commit list
-- [ ] Show commit hash (short form)
-- [ ] Show subject
-- [ ] Show author and date
-- [ ] Provide activity summary for a configurable/default period
-- [ ] Handle repositories with no commits
-- [ ] Add tests for history output and edge cases
+- [x] Show recent commit list
+- [x] Show commit hash (short form)
+- [x] Show subject
+- [x] Show author and date
+- [x] Provide activity summary for a configurable/default period
+- [x] Handle repositories with no commits
+- [x] Add tests for history output and edge cases
 
 ## Phase 4 — Branch Analysis
 
-- [ ] List local branches
-- [ ] Mark the current branch
-- [ ] Show upstream/tracking branch if available
-- [ ] Detect branches with no upstream (report only; don't assume they're stale)
-- [ ] Add tests
+- [x] List local branches
+- [x] Mark the current branch
+- [x] Show upstream/tracking branch if available
+- [x] Detect branches with no upstream (report only; don't assume they're stale)
+- [x] Add tests
 
 ## Phase 5 — Large File Detection
 
-- [ ] Scan tracked files
-- [ ] Report file sizes
-- [ ] Define default large-file threshold
-- [ ] Allow threshold customization
-- [ ] Exclude Git internals from scanning
-- [ ] Handle missing files and unusual paths safely
-- [ ] Add tests
+- [x] Scan tracked files
+- [x] Report file sizes
+- [x] Define default large-file threshold
+- [x] Allow threshold customization
+- [x] Exclude Git internals from scanning
+- [x] Handle missing files and unusual paths safely
+- [x] Add tests
 
 ## Phase 6 — `.gitignore` Checks
 
-- [ ] Check for `.gitignore`
-- [ ] Check common ignore-rule omissions (tailor checks to detected ecosystem when possible)
-- [ ] Avoid false positives and explain each warning
-- [ ] Do not edit `.gitignore` automatically
-- [ ] Add tests
+- [x] Check for `.gitignore`
+- [x] Check common ignore-rule omissions (tailor checks to detected ecosystem when possible)
+- [x] Avoid false positives and explain each warning
+- [x] Do not edit `.gitignore` automatically
+- [x] Add tests
 
 ## Phase 7 — Health Report
 
-- [ ] Define report sections and severity levels
-- [ ] Aggregate findings from completed analyzers
-- [ ] Provide concise summary and actionable recommendations
-- [ ] Avoid arbitrary/unexplained health scores
-- [ ] Add terminal report
-- [ ] Add tests for report aggregation
+- [x] Define report sections and severity levels
+- [x] Aggregate findings from completed analyzers
+- [x] Provide concise summary and actionable recommendations
+- [x] Avoid arbitrary/unexplained health scores
+- [x] Add terminal report
+- [x] Add tests for report aggregation
 
 ## Phase 8 — User Experience
 
-- [ ] Add sensible defaults
-- [ ] Improve terminal readability
-- [ ] Add quiet/verbose modes if justified
-- [ ] Add output format options (e.g., JSON) if justified
-- [ ] Add clear exit codes
-- [ ] Review error messages and edge cases
+- [x] Add sensible defaults
+- [x] Improve terminal readability
+- [x] Add quiet/verbose modes if justified
+- [x] Add output format options (e.g., JSON) if justified
+- [x] Add clear exit codes
+- [x] Review error messages and edge cases
 
 ## Phase 9 — Quality and Release
 
@@ -117,13 +117,21 @@ Build a lightweight, safe, cross-platform CLI that analyzes a Git repository and
 
 **Status:** In development
 
-**Current phase:** Phase 3 — Commit History Analysis
+**Current phase:** Phase 9 — Quality and Release
 
 **Last updated:** 2027-01-01
 
 ## Progress Log
 
 Use newest entries at the top. Record what was actually done, results, and any follow-up tasks.
+
+### 2027-01-01 — Phases 3–8
+- History: last `--commits` (default 10) commits on HEAD with short hash, subject, author name and ISO date; activity summary for `--days` (default 30): commits, active days, authors with counts, all-time author count; empty repositories handled; `no-recent-activity` info finding.
+- Branches: every local branch with current marker, commit, last commit date, upstream and ahead/behind/gone state; findings `branch-no-upstream` (info, explicitly "not stale"), `upstream-gone`, `current-branch-behind`.
+- Large files: index blob sizes of all tracked files (staged included, untracked excluded), total size, top `--top` (default 10), `--threshold` (default 5 MiB, `500K`/`5M`/`1.5MiB`/bytes); missing-on-disk files still measured and marked; submodule entries skipped; `-z` parsing covers spaces, Unicode, newlines; findings `large-files` and `github-file-size-limit` (> 100 MiB).
+- `.gitignore`: root file present/committed, number of tracked `.gitignore` files, ecosystem rules (Node.js, Python, Composer, Cargo, Maven, Gradle, `.env` when an env template or `.env` exists) probed with `git check-ignore`, including nested manifests; tracked `.env`, `node_modules/`, bytecode and OS metadata files reported. Nothing is ever written.
+- Report: sections in fixed order, findings sorted warnings-first, each with why/fix lines, summary counts per severity, no score; JSON has the same data.
+- Tests: 71 passing locally (Python 3.14.4, Git 2.53.0); statement coverage 97% measured with `coverage.py` (dev-only tool, not a dependency).
 
 ### 2027-01-01 — Phases 0–2
 - Python package `git_repo_analyzer` under `src/`, `pyproject.toml` with the `git-repo-analyzer` console script, MIT license, `.gitignore`.
@@ -143,6 +151,13 @@ Record important choices and the reason behind them. Newest entries at the top.
 
 | Date | Decision | Reason / context |
 |---|---|---|
+| 2027-01-01 | Severity levels: `info` (context, nothing broken) and `warning` (likely problem worth fixing); no numeric score, summary = counts per level | Transparent: every finding carries what/why/fix; a score would hide the reasoning. |
+| 2027-01-01 | No `--verbose`: the default text output already shows every section; `--quiet` prints only findings + summary; `--format json` carries all details | A verbose mode would add nothing the JSON does not already have. |
+| 2027-01-01 | History covers commits reachable from HEAD; the period filters on author date; authors are shown by name only (no e-mail) | Matches what `git log` shows for the checked-out branch; avoids printing e-mail addresses in reports. |
+| 2027-01-01 | Branch tracking state (ahead/behind/gone) is read from local refs only; the tool never fetches | No network access and no writes; the report states "as of the last fetch". |
+| 2027-01-01 | Large files are measured by their index blob size (`ls-files --stage` + `cat-file --batch-check`), default threshold 5 MiB (inclusive), binary units; a separate warning above 100 MiB | Measures what is committed/staged even if deleted on disk; LFS pointers count as small; 100 MiB is GitHub's hard push limit. |
+| 2027-01-01 | `.gitignore` rules are checked with `git check-ignore --no-index` on probe paths, with `core.excludesFile` switched off; a match only in `.git/info/exclude` is `info` ("local only") | Git itself evaluates every pattern (nested files, globs, negations) so there are no home-made false positives, and global/local excludes are not shared with collaborators. |
+| 2027-01-01 | Ecosystem checks only run when the matching manifest is tracked (manifests inside `node_modules/` or `vendor/` are ignored); the `.env` check only when an env template or a `.env` file exists | Avoids warnings about rules a project does not need. |
 | 2027-01-01 | Exit codes: 0 ok, 1 findings at/above `--fail-on` (default `never`), 2 usage error, 3 path missing / not a directory / not a Git work tree (bare repos included), 4 Git not installed, 5 Git command failed | Scripts and CI can tell "report produced" from "tool could not run". |
 | 2027-01-01 | Commit counting: `git rev-list --count HEAD` (commits reachable from HEAD, merges included) and `git rev-list --count --all` (every ref); shallow clones flagged because counts are partial | Exact, reproducible method that matches what `git log` shows. |
 | 2027-01-01 | Remote URLs are printed with `user:password@` replaced by `***@` | Avoid leaking tokens embedded in HTTPS remotes into reports or CI logs. |
@@ -160,6 +175,7 @@ Track meaningful project changes (not every tiny edit).
 
 | Date | Change | Notes |
 |---|---|---|
+| 2027-01-01 | History, branch, large-file and `.gitignore` analyzers + full health report | Phases 3–8 implemented and tested. |
 | 2027-01-01 | CLI foundation + repository overview | Phases 0–2 implemented and tested. |
 | 2026-11-27 | Project planning initiated | Initial scope, roadmap, and tracking structure established. |
 

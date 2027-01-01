@@ -7,7 +7,14 @@ import os
 import sys
 from typing import TextIO
 
-from git_repo_analyzer import __version__, overview
+from git_repo_analyzer import (
+    __version__,
+    branches,
+    gitignore_check,
+    history,
+    large_files,
+    overview,
+)
 from git_repo_analyzer.findings import SEVERITIES, severity_rank
 from git_repo_analyzer.gitcmd import (
     Git,
@@ -17,6 +24,7 @@ from git_repo_analyzer.gitcmd import (
     open_repository,
 )
 from git_repo_analyzer.report import Report, render_json, render_text
+from git_repo_analyzer.sizes import human_size, parse_size
 
 # Exit codes (documented in README.md).
 EXIT_OK = 0
@@ -25,6 +33,30 @@ EXIT_USAGE = 2  # invalid command-line arguments (argparse)
 EXIT_NOT_A_REPO = 3  # path missing, not a directory, or not a Git work tree
 EXIT_GIT_MISSING = 4  # git executable not found
 EXIT_GIT_FAILED = 5  # a git command failed unexpectedly
+
+
+def _non_negative(text: str) -> int:
+    try:
+        value = int(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"not an integer: {text!r}") from None
+    if value < 0:
+        raise argparse.ArgumentTypeError(f"must be 0 or greater: {text!r}")
+    return value
+
+
+def _positive(text: str) -> int:
+    value = _non_negative(text)
+    if value == 0:
+        raise argparse.ArgumentTypeError("must be 1 or greater")
+    return value
+
+
+def _size(text: str) -> int:
+    try:
+        return parse_size(text)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(str(exc)) from None
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -56,6 +88,38 @@ def build_parser() -> argparse.ArgumentParser:
         help="colour text output (auto: only on a terminal and when NO_COLOR is unset)",
     )
     parser.add_argument(
+        "-n",
+        "--commits",
+        type=_non_negative,
+        default=history.DEFAULT_COMMITS,
+        metavar="N",
+        help=f"recent commits to list (default: {history.DEFAULT_COMMITS})",
+    )
+    parser.add_argument(
+        "--days",
+        type=_positive,
+        default=history.DEFAULT_DAYS,
+        metavar="N",
+        help=f"activity summary period in days (default: {history.DEFAULT_DAYS})",
+    )
+    parser.add_argument(
+        "--threshold",
+        type=_size,
+        default=large_files.DEFAULT_THRESHOLD,
+        metavar="SIZE",
+        help=(
+            "large-file threshold, binary units: 500K, 5M, 1.5MiB, bytes "
+            f"(default: {human_size(large_files.DEFAULT_THRESHOLD)})"
+        ),
+    )
+    parser.add_argument(
+        "--top",
+        type=_non_negative,
+        default=large_files.DEFAULT_TOP,
+        metavar="N",
+        help=f"largest tracked files to list (default: {large_files.DEFAULT_TOP})",
+    )
+    parser.add_argument(
         "--fail-on",
         choices=("never", *SEVERITIES),
         default="never",
@@ -78,6 +142,20 @@ def analyze(git: Git, args: argparse.Namespace) -> Report:
     report = Report()
     ov = overview.collect(git)
     report.add("overview", ov.to_dict(), overview.findings(ov))
+
+    hist = history.collect(git, commits=args.commits, days=args.days)
+    report.add("history", hist.to_dict(), history.findings(hist))
+
+    br = branches.collect(git)
+    report.add("branches", br.to_dict(), branches.findings(br))
+
+    large = large_files.collect(git, threshold=args.threshold, top=args.top)
+    report.add("large_files", large.to_dict(), large_files.findings(large))
+
+    ignore = gitignore_check.collect(git)
+    report.add(
+        "gitignore", ignore.to_dict(), gitignore_check.findings(ignore, large.tracked_files > 0)
+    )
     return report
 
 

@@ -132,7 +132,7 @@ class CliTests(RepoTestCase):
 
     def test_fail_on(self):
         self.init()
-        self.commit("first")
+        self.commit("first", {".gitignore": "*.log\n"})
         self.write("untracked.txt")  # -> uncommitted-changes (info)
         self.assertEqual(self.run_cli(str(self.repo), "--fail-on", "warning")[0], EXIT_OK)
         self.assertEqual(self.run_cli(str(self.repo), "--fail-on", "info")[0], EXIT_FINDINGS)

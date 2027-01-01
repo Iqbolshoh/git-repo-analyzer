@@ -79,7 +79,13 @@ class Git:
         self.path = Path(path)
         self.executable = executable
 
-    def run(self, *args: str, check: bool = True, timeout: int = DEFAULT_TIMEOUT) -> Result:
+    def run(
+        self,
+        *args: str,
+        check: bool = True,
+        timeout: int = DEFAULT_TIMEOUT,
+        input: str | None = None,
+    ) -> Result:
         cmd = [self.executable, "-C", str(self.path)]
         for item in SAFE_CONFIG:
             cmd += ["-c", item]
@@ -87,7 +93,8 @@ class Git:
         try:
             proc = subprocess.run(  # noqa: S603 - argument list, no shell
                 cmd,
-                stdin=subprocess.DEVNULL,
+                input=input.encode("utf-8") if input is not None else None,
+                stdin=subprocess.DEVNULL if input is None else None,
                 capture_output=True,
                 env=_env(),
                 timeout=timeout,
