@@ -9,6 +9,7 @@ from typing import Any
 
 from git_repo_analyzer import __version__
 from git_repo_analyzer.findings import SEVERITIES, WARNING, Finding, severity_rank
+from git_repo_analyzer.sizes import human_size
 
 
 @dataclass
@@ -73,15 +74,6 @@ class Style:
         return self._wrap("33;1" if severity == WARNING else "36", label)
 
 
-def human_size(num_bytes: int) -> str:
-    size = float(num_bytes)
-    for unit in ("B", "KiB", "MiB", "GiB"):
-        if size < 1024 or unit == "GiB":
-            return f"{int(size)} {unit}" if unit == "B" else f"{size:.1f} {unit}"
-        size /= 1024
-    return f"{num_bytes} B"  # pragma: no cover
-
-
 def _kv(style: Style, rows: list[tuple[str, str]]) -> list[str]:
     width = max((len(key) for key, _ in rows), default=0)
     return [f"  {style.dim(key.ljust(width))}  {value}" for key, value in rows]
@@ -131,13 +123,145 @@ def _render_overview(data: dict[str, Any], style: Style) -> list[str]:
     return _kv(style, rows)
 
 
+def _table(style: Style, headers: list[str], rows: list[list[str]]) -> list[str]:
+    widths = [len(h) for h in headers]
+    for row in rows:
+        widths = [max(w, len(cell)) for w, cell in zip(widths, row, strict=True)]
+
+    def line(cells: list[str]) -> str:
+        return "  ".join(c.ljust(w) for c, w in zip(cells, widths, strict=True)).rstrip()
+
+    return ["  " + style.dim(line(headers))] + ["  " + line(row) for row in rows]
+
+
+def _short_date(iso: str | None) -> str:
+    return iso[:10] if iso else "-"
+
+
+def _render_history(data: dict[str, Any], style: Style) -> list[str]:
+    if not data["has_commits"]:
+        return ["  No commits yet."]
+    lines = []
+    days = data["period_days"]
+    authors = data["authors_in_period"]
+    rows = [
+        (f"Commits, last {days} days", str(data["commits_in_period"])),
+        ("Active days", str(data["active_days_in_period"])),
+        ("Authors in period", str(len(authors))),
+        ("Authors, all time", str(data["authors_total"])),
+    ]
+    if authors:
+        top = ", ".join(f"{a['name']} ({a['commits']})" for a in authors[:5])
+        if len(authors) > 5:
+            top += f" and {len(authors) - 5} more"
+        rows.append(("Top authors", top))
+    lines.extend(_kv(style, rows))
+    if data["recent"]:
+        lines.append("")
+        lines.append(f"  Recent commits on HEAD ({len(data['recent'])}):")
+        lines.extend(
+            _table(
+                style,
+                ["Hash", "Date", "Author", "Subject"],
+                [
+                    [c["short_hash"], _short_date(c["date"]), c["author"], c["subject"]]
+                    for c in data["recent"]
+                ],
+            )
+        )
+    return lines
+
+
+def _render_branches(data: dict[str, Any], style: Style) -> list[str]:
+    if not data["branches"]:
+        return ["  No local branches yet."]
+    rows = []
+    for b in data["branches"]:
+        if b["upstream"] is None:
+            tracking = "no upstream"
+        elif b["upstream_gone"]:
+            tracking = f"{b['upstream']} (gone)"
+        else:
+            state = []
+            if b["ahead"]:
+                state.append(f"ahead {b['ahead']}")
+            if b["behind"]:
+                state.append(f"behind {b['behind']}")
+            tracking = b["upstream"] + (f" ({', '.join(state)})" if state else " (in sync)")
+        rows.append(
+            [
+                ("* " if b["current"] else "  ") + b["name"],
+                b["commit"],
+                _short_date(b["last_commit_date"]),
+                tracking,
+            ]
+        )
+    lines = [f"  {data['count']} local, {data['without_upstream']} without upstream"]
+    lines.extend(_table(style, ["  Branch", "Commit", "Last commit", "Upstream"], rows))
+    return lines
+
+
+def _render_large_files(data: dict[str, Any], style: Style) -> list[str]:
+    rows = [
+        ("Tracked files", str(data["tracked_files"])),
+        ("Total size", human_size(data["total_size"])),
+        ("Threshold", human_size(data["threshold"])),
+        ("Over threshold", str(len(data["over_threshold"]))),
+    ]
+    if data["missing_files"]:
+        rows.append(("Missing on disk", str(data["missing_files"])))
+    if data["skipped_submodules"]:
+        rows.append(("Submodules skipped", str(data["skipped_submodules"])))
+    lines = _kv(style, rows)
+    if data["largest"]:
+        lines.append("")
+        lines.append(f"  Largest tracked files ({len(data['largest'])}):")
+        lines.extend(
+            _table(
+                style,
+                ["Size", "Path"],
+                [
+                    [
+                        human_size(f["size"]),
+                        f["path"] + (" (missing on disk)" if f["missing"] else ""),
+                    ]
+                    for f in data["largest"]
+                ],
+            )
+        )
+    return lines
+
+
+def _render_gitignore(data: dict[str, Any], style: Style) -> list[str]:
+    if data["root_gitignore"]:
+        state = "present" + ("" if data["root_gitignore_tracked"] else " (not committed)")
+    else:
+        state = "missing"
+    rows = [
+        ("Root .gitignore", state),
+        ("Tracked .gitignore files", str(data["gitignore_files"])),
+        ("Detected ecosystems", ", ".join(data["ecosystems"]) or "none"),
+    ]
+    lines = _kv(style, rows)
+    if data["checks"]:
+        lines.append("")
+        lines.extend(
+            _table(
+                style,
+                ["Rule", "Status", "Because of"],
+                [[c["pattern"], c["status"], c["manifest"]] for c in data["checks"]],
+            )
+        )
+    return lines
+
+
 RENDERERS: dict[str, tuple[str, Callable[[dict[str, Any], Style], list[str]]]] = {
     "overview": ("Repository overview", _render_overview),
+    "history": ("Commit history", _render_history),
+    "branches": ("Branches", _render_branches),
+    "large_files": ("Large files", _render_large_files),
+    "gitignore": (".gitignore checks", _render_gitignore),
 }
-
-
-def register(name: str, title: str, renderer: Callable[[dict[str, Any], Style], list[str]]) -> None:
-    RENDERERS[name] = (title, renderer)
 
 
 def _render_findings(report: Report, style: Style) -> list[str]:
