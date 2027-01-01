@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, Callable
+from typing import Any
 
 from git_repo_analyzer import __version__
 from git_repo_analyzer.findings import SEVERITIES, WARNING, Finding, severity_rank
