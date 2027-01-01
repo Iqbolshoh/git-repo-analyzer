@@ -1,3 +1,4 @@
+import io
 import json
 import os
 import unittest
@@ -121,6 +122,23 @@ class CliTests(RepoTestCase):
         self.commit("first")
         _, out, _ = self.run_cli(str(self.repo), "--color", "always")
         self.assertIn("\033[1m", out)
+
+    def test_color_never_and_no_color(self):
+        self.init()
+        self.commit("first")
+        _, out, _ = self.run_cli(str(self.repo), "--color", "never")
+        self.assertNotIn("\033[", out)
+        with mock.patch.dict(os.environ, {"NO_COLOR": "1"}):
+            fake_tty = io.StringIO()
+            fake_tty.isatty = lambda: True
+            main([str(self.repo)], stdout=fake_tty)
+        self.assertNotIn("\033[", fake_tty.getvalue())
+
+    def test_invalid_numbers_are_usage_errors(self):
+        for argv in (["--commits", "ten"], ["--top", "-1"], ["--days", "0"]):
+            with mock.patch("sys.stderr"), self.assertRaises(SystemExit) as ctx:
+                main(argv)
+            self.assertEqual(ctx.exception.code, EXIT_USAGE, argv)
 
     def test_quiet_prints_only_findings(self):
         self.init()

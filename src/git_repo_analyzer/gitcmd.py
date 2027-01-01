@@ -119,11 +119,6 @@ class Git:
         return self.run(*args, check=False).returncode == 0
 
 
-def git_version(executable: str = "git") -> str:
-    """Return ``git --version`` output, raising GitNotFoundError if missing."""
-    return Git(".", executable).out("--version")
-
-
 def open_repository(path: str | os.PathLike[str], executable: str = "git") -> Git:
     """Validate ``path`` and return a Git runner rooted at its work tree.
 

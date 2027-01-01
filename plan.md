@@ -8,12 +8,12 @@ Build a lightweight, safe, cross-platform CLI that analyzes a Git repository and
 
 ## Working Rules
 
-- [ ] Keep this plan current; check off only work that is actually completed.
-- [ ] Add notable decisions and scope changes to the **Decision Log**.
-- [ ] Record completed work in the **Progress Log**.
-- [ ] Do not mark a task complete until it is implemented and, where relevant, tested.
+- [x] Keep this plan current; check off only work that is actually completed.
+- [x] Add notable decisions and scope changes to the **Decision Log**.
+- [x] Record completed work in the **Progress Log**.
+- [x] Do not mark a task complete until it is implemented and, where relevant, tested.
 - [x] Keep the tool read-only by default. No target-repository modifications without explicit future opt-in.
-- [ ] Prefer small, focused commits.
+- [x] Prefer small, focused commits.
 
 ## Phase 0 — Project Setup
 
@@ -25,7 +25,7 @@ Build a lightweight, safe, cross-platform CLI that analyzes a Git repository and
 - [x] Configure test framework
 - [x] Add CI workflow
 - [x] Add initial license
-- [ ] Add contribution and security guidance (as scope warrants)
+- [x] Add contribution and security guidance (as scope warrants)
 
 ## Phase 1 — CLI Foundation
 
@@ -104,13 +104,13 @@ Build a lightweight, safe, cross-platform CLI that analyzes a Git repository and
 
 ## Phase 9 — Quality and Release
 
-- [ ] Review test coverage
-- [ ] Run full test suite
-- [ ] Check lint/format
-- [ ] Review security and dependency footprint
-- [ ] Test on supported operating systems
-- [ ] Finalize README usage and installation instructions
-- [ ] Create release notes
+- [x] Review test coverage
+- [x] Run full test suite
+- [x] Check lint/format
+- [x] Review security and dependency footprint
+- [x] Test on supported operating systems
+- [x] Finalize README usage and installation instructions
+- [x] Create release notes
 - [ ] Tag first release (versioning scheme to be decided)
 
 ## Current Status
@@ -124,6 +124,15 @@ Build a lightweight, safe, cross-platform CLI that analyzes a Git repository and
 ## Progress Log
 
 Use newest entries at the top. Record what was actually done, results, and any follow-up tasks.
+
+### 2027-01-01 — Phase 9 (docs and release prep)
+- README rewritten from scratch: installation, a real run against a demo repository (text, `--quiet --fail-on warning` exit 1, JSON excerpt), what every section checks and how numbers are computed, options (`--help` output), exit codes, CI example, read-only guarantees, development.
+- Verified: `pip install git+https://github.com/Iqbolshoh/git-repo-analyzer.git` in a fresh venv installs the `git-repo-analyzer` command (version 0.1.0); `pip install -e . ruff` in a fresh venv, then 73 tests OK and Ruff clean.
+- Added CONTRIBUTING.md, SECURITY.md and CHANGELOG.md (release notes for 0.1.0).
+- Coverage review: added tests for `--color never`, `NO_COLOR` and invalid numeric options, removed an unused helper; now 98% of statements (coverage.py). Uncovered: the `python -m` entry (run in a subprocess, tested but not measured), Git timeout, `dubious ownership` and check-ignore fatal-error branches, and a few defensive `continue`s for malformed Git output.
+- Security/dependency review: zero runtime dependencies; Git runs with argument lists only, `GIT_OPTIONAL_LOCKS=0`, `core.fsmonitor=false`, no pager/prompt/network; remote URL credentials redacted.
+- OS testing: CI passed on Ubuntu (Python 3.10–3.14), macOS and Windows (Python 3.14).
+- Open: tag v0.1.0 after this is merged.
 
 ### 2027-01-01 — Phases 3–8
 - History: last `--commits` (default 10) commits on HEAD with short hash, subject, author name and ISO date; activity summary for `--days` (default 30): commits, active days, authors with counts, all-time author count; empty repositories handled; `no-recent-activity` info finding.
@@ -151,6 +160,7 @@ Record important choices and the reason behind them. Newest entries at the top.
 
 | Date | Decision | Reason / context |
 |---|---|---|
+| 2027-01-01 | Versioning: Semantic Versioning, first release `v0.1.0` (0.x while output formats may still change) | Signals that JSON field names may change before 1.0. |
 | 2027-01-01 | Severity levels: `info` (context, nothing broken) and `warning` (likely problem worth fixing); no numeric score, summary = counts per level | Transparent: every finding carries what/why/fix; a score would hide the reasoning. |
 | 2027-01-01 | No `--verbose`: the default text output already shows every section; `--quiet` prints only findings + summary; `--format json` carries all details | A verbose mode would add nothing the JSON does not already have. |
 | 2027-01-01 | History covers commits reachable from HEAD; the period filters on author date; authors are shown by name only (no e-mail) | Matches what `git log` shows for the checked-out branch; avoids printing e-mail addresses in reports. |
@@ -175,6 +185,7 @@ Track meaningful project changes (not every tiny edit).
 
 | Date | Change | Notes |
 |---|---|---|
+| 2027-01-01 | README, CONTRIBUTING, SECURITY, CHANGELOG | Phase 9 documentation and release notes. |
 | 2027-01-01 | History, branch, large-file and `.gitignore` analyzers + full health report | Phases 3–8 implemented and tested. |
 | 2027-01-01 | CLI foundation + repository overview | Phases 0–2 implemented and tested. |
 | 2026-11-27 | Project planning initiated | Initial scope, roadmap, and tracking structure established. |
