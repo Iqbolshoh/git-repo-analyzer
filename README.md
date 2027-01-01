@@ -17,6 +17,7 @@ A small, **read-only** command-line tool that looks at a Git repository and prin
 
 - [Installation](#-installation)
 - [Quick Start](#-quick-start)
+- [Screenshots](#-screenshots)
 - [What It Checks](#-what-it-checks)
 - [Options](#-options)
 - [JSON Output](#-json-output)
@@ -165,6 +166,18 @@ Summary: 4 warnings, 2 info
 $ echo $?
 1
 ```
+
+## 📸 Screenshots
+
+Real output of `git-repo-analyzer` v0.1.0 (installed with `pip install .`) run inside a clone of the public [javascript-xo-game](https://github.com/Iqbolshoh/javascript-xo-game) repository, with `--color always`, rendered in a terminal-style page.
+
+**Text report**
+
+![Text report with colors](docs/screenshots/text-report.webp)
+
+**Quiet mode with a CI gate, and JSON output**
+
+![Quiet mode, --fail-on exit code and JSON output](docs/screenshots/quiet-and-json.webp)
 
 ## 🧪 What It Checks
 
