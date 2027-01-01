@@ -130,7 +130,7 @@ Use newest entries at the top. Record what was actually done, results, and any f
 - CLI: path argument (default `.`), `--version`, `--help`, `--format text|json`, `--quiet`, `--color auto|always|never`, `--fail-on never|info|warning`, documented exit codes 0–5.
 - Git runner: argument lists only, `GIT_OPTIONAL_LOCKS=0`, `LC_ALL=C`, `core.fsmonitor=false`, no pager/prompt; clear errors for missing path, file path, non-repository, bare repository, missing Git and failing Git commands.
 - Overview analyzer: root, git dir, HEAD branch/commit, detached HEAD, shallow clone, commit counts, local branches, tags, remotes (credentials redacted), first/last commit dates, working-tree counts, object-store size; findings for no commits, detached HEAD, shallow clone, merge conflicts, uncommitted changes.
-- Tests (unittest, throwaway repos in temp dirs) incl. a test proving a run leaves every file under `.git` unchanged (it fails when optional locks are re-enabled). Ruff lint/format config; GitHub Actions CI (lint + Python 3.9–3.13 on Ubuntu, 3.13 on macOS and Windows).
+- Tests (unittest, throwaway repos in temp dirs) incl. a test proving a run leaves every file under `.git` unchanged (it fails when optional locks are re-enabled). Ruff lint/format config; GitHub Actions CI (lint + Python 3.10–3.14 on Ubuntu, 3.14 on macOS and Windows).
 
 ### 2026-11-27
 - Started project planning.
@@ -148,7 +148,7 @@ Record important choices and the reason behind them. Newest entries at the top.
 | 2027-01-01 | Remote URLs are printed with `user:password@` replaced by `***@` | Avoid leaking tokens embedded in HTTPS remotes into reports or CI logs. |
 | 2027-01-01 | Read-only enforcement: `GIT_OPTIONAL_LOCKS=0` (no index refresh by `git status`), `-c core.fsmonitor=false` (a repo's config cannot run a program), no pager, no prompts, no network commands | A report must never change, or execute code from, the analyzed repository. |
 | 2027-01-01 | Output: plain text (ANSI colour only on a TTY, honours `NO_COLOR`) and JSON (`--format json`) | Readable in a terminal, machine-readable for scripts/CI. |
-| 2027-01-01 | Supported: Linux, macOS, Windows; Python ≥ 3.9; Git ≥ 2.28 assumed (the tests use `git init -b`, CI uses each runner's Git) | Covers maintained Python versions and common developer machines; CI runs all three OSes. |
+| 2027-01-01 | Supported: Linux, macOS, Windows; Python ≥ 3.10; Git ≥ 2.28 assumed (the tests use `git init -b`, CI uses each runner's Git) | Covers maintained Python versions and common developer machines; CI runs all three OSes. First CI run showed Python 3.9 is no longer available on the Ubuntu runner (and is end-of-life), so the minimum is 3.10. |
 | 2027-01-01 | Tooling: `unittest` with throwaway repos in temp dirs, Ruff for lint + format, GitHub Actions CI | No extra test dependencies; Ruff is one fast tool for both jobs. |
 | 2027-01-01 | Python 3 standard library only (`argparse` CLI, `subprocess` for Git), installable via `pyproject.toml` with a `git-repo-analyzer` entry point | Zero runtime dependencies, easy `pip install`, uses the real Git for exact semantics. |
 | 2026-11-27 | Read-only analysis by default | Avoid accidentally modifying user repositories. |

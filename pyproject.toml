@@ -9,7 +9,7 @@ description = "Read-only CLI that analyzes a Git repository and prints a transpa
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "Iqbolshoh Ilhomjonov" }]
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 dependencies = []
 keywords = ["git", "cli", "repository", "analysis", "health"]
 classifiers = [
@@ -34,7 +34,7 @@ where = ["src"]
 
 [tool.ruff]
 line-length = 100
-target-version = "py39"
+target-version = "py310"
 src = ["src", "tests"]
 
 [tool.ruff.lint]
