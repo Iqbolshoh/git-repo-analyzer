@@ -111,13 +111,13 @@ Build a lightweight, safe, cross-platform CLI that analyzes a Git repository and
 - [x] Test on supported operating systems
 - [x] Finalize README usage and installation instructions
 - [x] Create release notes
-- [ ] Tag first release (versioning scheme to be decided)
+- [x] Tag first release (versioning scheme to be decided) — SemVer, `v0.1.0` on 2027-01-01
 
 ## Current Status
 
-**Status:** In development
+**Status:** Released v0.1.0
 
-**Current phase:** Phase 9 — Quality and Release
+**Current phase:** All phases (0–9) complete; next work goes to Notes / Ideas
 
 **Last updated:** 2027-01-01
 
@@ -132,7 +132,7 @@ Use newest entries at the top. Record what was actually done, results, and any f
 - Coverage review: added tests for `--color never`, `NO_COLOR` and invalid numeric options, removed an unused helper; now 98% of statements (coverage.py). Uncovered: the `python -m` entry (run in a subprocess, tested but not measured), Git timeout, `dubious ownership` and check-ignore fatal-error branches, and a few defensive `continue`s for malformed Git output.
 - Security/dependency review: zero runtime dependencies; Git runs with argument lists only, `GIT_OPTIONAL_LOCKS=0`, `core.fsmonitor=false`, no pager/prompt/network; remote URL credentials redacted.
 - OS testing: CI passed on Ubuntu (Python 3.10–3.14), macOS and Windows (Python 3.14).
-- Open: tag v0.1.0 after this is merged.
+- Tagged `v0.1.0` on commit 6746242 and published the GitHub release with the CHANGELOG notes.
 
 ### 2027-01-01 — Phases 3–8
 - History: last `--commits` (default 10) commits on HEAD with short hash, subject, author name and ISO date; activity summary for `--days` (default 30): commits, active days, authors with counts, all-time author count; empty repositories handled; `no-recent-activity` info finding.
@@ -185,6 +185,7 @@ Track meaningful project changes (not every tiny edit).
 
 | Date | Change | Notes |
 |---|---|---|
+| 2027-01-01 | Release v0.1.0 | First tagged release (SemVer). |
 | 2027-01-01 | README, CONTRIBUTING, SECURITY, CHANGELOG | Phase 9 documentation and release notes. |
 | 2027-01-01 | History, branch, large-file and `.gitignore` analyzers + full health report | Phases 3–8 implemented and tested. |
 | 2027-01-01 | CLI foundation + repository overview | Phases 0–2 implemented and tested. |
@@ -193,5 +194,6 @@ Track meaningful project changes (not every tiny edit).
 ## Notes / Ideas
 
 - Keep future ideas here until they are accepted into the roadmap.
+- Ideas not in 0.1.0: large blobs in *history* (not only the current index), merged-branch detection, more ecosystems (Go, .NET, Ruby), a `--sections` filter, publishing to PyPI.
 - Distinguish planned features from implemented features.
 - Update README feature status when implementation changes.
