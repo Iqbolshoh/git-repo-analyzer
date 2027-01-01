@@ -85,7 +85,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--color",
         choices=("auto", "always", "never"),
         default="auto",
-        help="colour text output (auto: only on a terminal and when NO_COLOR is unset)",
+        help="color text output (auto: only on a terminal and when NO_COLOR is unset)",
     )
     parser.add_argument(
         "-n",
